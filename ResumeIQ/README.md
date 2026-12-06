@@ -1,61 +1,228 @@
 # ResumeIQ
 
-Upload a resume, paste a job description and get a 5-step report:
+> **Analyze • Optimize • Improve**
 
-1. **Match score**: an ATS-style score out of 100
-2. **Skills match**: which job skills you have and which are missing
-3. **Resume check**: sections, contact details and measurable results
-4. **Improvements**: a fix list ordered by importance, plus AI tips and bullet points
-5. **New resume**: a resume tailored to the job. Edit your name, about, skills, education, experience and projects, pick a format and download it as PDF.
+An AI-powered resume analysis and optimization platform designed to help job seekers evaluate their resumes and improve their professional profiles. ResumeIQ provides a simple interface for uploading resumes, analyzing their content, and accessing previous analysis results.
 
-The site also has 35 resume templates, a light and dark theme, and email login with saved history.
+Built using **React.js, FastAPI, and SQLite**, with a separate frontend and backend architecture.
 
-Stack: React (Vite, React Router), FastAPI, SQLite, pdfplumber, scikit-learn, JWT and the Gemini API (optional).
+[**▶ View Live Application**](https://resume-iq-eight-kappa.vercel.app/)
 
-## Run in VS Code (Windows)
+[**⚙ Backend API**](https://resume-iq-onni.vercel.app/) · [**📂 GitHub Repository**](https://github.com/jasmeenkaur6534/ResumeIQ)
 
-You need Python 3.10 or newer and Node.js 18 or newer.
+## Features
 
-1. In VS Code choose File, Open Folder and select the `ResumeIQ` folder.
-2. Open two terminals with Terminal, New Terminal and the + button.
+- **User Authentication**: Signup and login functionality with token-based authentication.
+- **Resume Analysis**: Upload and analyze resumes through the backend API.
+- **Resume Optimization**: Helps users evaluate their resume and identify areas for improvement.
+- **Analysis History**: Access previously saved resume analysis records.
+- **User Profile**: Retrieve authenticated user information.
+- **REST API Integration**: Connects the React frontend with the FastAPI backend.
+- **CORS Configuration**: Configured cross-origin communication between frontend and backend deployments.
+- **Database Integration**: SQLite database for storing application data.
+- **Responsive Interface**: User-friendly frontend for interacting with the application.
 
-Terminal 1, backend:
+## Pages & Modules
 
-```powershell
+| Module           | Description                                              |
+| ---------------- | -------------------------------------------------------- |
+| Authentication   | User signup and login                                    |
+| Resume Analysis  | Upload and analyze resumes                               |
+| User Profile     | Retrieve authenticated user details                      |
+| Analysis History | View previous resume analyses                            |
+| Backend API      | Handles requests, authentication and database operations |
+
+## Tech Stack
+
+- **Frontend:** React.js, Vite
+- **Backend:** Python, FastAPI
+- **Database:** SQLite
+- **API:** REST API
+- **Authentication:** Token-Based Authentication
+- **Deployment:** Vercel
+- **Version Control:** Git & GitHub
+
+## Project Architecture
+
+ResumeIQ follows a separate frontend and backend architecture.
+
+```text
+                 ResumeIQ
+                    |
+          ┌─────────┴─────────┐
+          |                   |
+       Frontend            Backend
+      React + Vite          FastAPI
+          |                   |
+          |    REST API       |
+          └─────────┬─────────┘
+                    |
+                SQLite
+                 Database
+```
+
+- **Frontend:** Manages the user interface, authentication, API requests and resume analysis experience.
+- **Backend:** Handles authentication, resume analysis requests, API processing and database operations.
+- **Database:** SQLite stores application data and analysis history.
+
+## API Endpoints
+
+| Method | Endpoint       | Description                        |
+| ------ | -------------- | ---------------------------------- |
+| POST   | `/auth/signup` | Register a new user                |
+| POST   | `/auth/login`  | Authenticate a user                |
+| GET    | `/auth/me`     | Retrieve current user details      |
+| POST   | `/analyze`     | Analyze an uploaded resume         |
+| GET    | `/history`     | Retrieve previous analysis history |
+| GET    | `/health`      | Check backend health status        |
+
+Interactive API documentation is available through FastAPI Swagger UI:
+
+`http://localhost:8000/docs`
+
+## Running Locally
+
+No complicated setup is required. Follow these steps to run the project locally.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/jasmeenkaur6534/ResumeIQ.git
+cd ResumeIQ
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
+
+```bash
 cd backend
+```
+
+Create a virtual environment:
+
+```bash
 python -m venv venv
+```
+
+Activate the environment on Windows:
+
+```bash
 venv\Scripts\activate
+```
+
+Install the required dependencies:
+
+```bash
 pip install -r requirements.txt
-copy .env.example .env
+```
+
+Create a `.env` file and configure the frontend origin:
+
+```env
+ALLOWED_ORIGINS=http://localhost:5173
+```
+
+Start the FastAPI server:
+
+```bash
 uvicorn main:app --reload
 ```
 
-If PowerShell blocks `activate`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
-On Mac or Linux use `source venv/bin/activate` and `cp .env.example .env`.
+Backend runs at:
 
-Terminal 2, frontend:
+`http://localhost:8000`
 
-```powershell
+API documentation:
+
+`http://localhost:8000/docs`
+
+### 3. Frontend Setup
+
+Open another terminal and navigate to the frontend directory:
+
+```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Create a `.env` file:
+
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:5173. The API docs are at http://localhost:8000/docs.
+Frontend runs at:
 
-## Environment variables (backend/.env)
+`http://localhost:5173`
 
-- `GEMINI_API_KEY` (optional): AI tips and a job-specific summary. Without it, rule-based text is used. Free key at https://aistudio.google.com
-- `JWT_SECRET`: long random text used to sign login tokens. Change it before deploying.
-- `GEMINI_MODEL` (optional): override the model name.
+## Environment Variables
 
-Never share or commit `backend/.env`.
+### Frontend
 
-## Scoring
+| Variable       | Description          |
+| -------------- | -------------------- |
+| `VITE_API_URL` | Backend API base URL |
 
-Final score = 60% keyword match + 40% TF-IDF cosine similarity.
+### Backend
 
-## Deploy
+| Variable          | Description                                       |
+| ----------------- | ------------------------------------------------- |
+| `ALLOWED_ORIGINS` | Specifies the permitted frontend origins for CORS |
 
-- Backend on Render with start command `uvicorn main:app --host 0.0.0.0 --port $PORT`. Set `GEMINI_API_KEY`, `JWT_SECRET` and `ALLOWED_ORIGINS` (your frontend URL). SQLite resets on free Render plans, so use Postgres if accounts must persist.
-- Frontend on Vercel. Set `VITE_API_URL` to your backend URL. `vercel.json` handles page refresh on routes.
+**Note:** Never upload `.env` files, API keys, or sensitive credentials to GitHub.
+
+## Deployment
+
+The application is deployed using Vercel with separate frontend and backend deployments.
+
+| Component   | Deployment                                            |
+| ----------- | ----------------------------------------------------- |
+| Frontend    | [Vercel](https://resume-iq-eight-kappa.vercel.app/)   |
+| Backend     | [Vercel](https://resume-iq-onni.vercel.app/)          |
+| Source Code | [GitHub](https://github.com/jasmeenkaur6534/ResumeIQ) |
+
+## Future Enhancements
+
+- Job description-based resume matching.
+- Advanced ATS compatibility analysis.
+- Skill gap identification.
+- Personalized resume improvement recommendations.
+- Enhanced resume optimization features.
+
+## What I Learned
+
+- Building and connecting a React frontend with a FastAPI backend.
+- Developing REST APIs and handling HTTP requests.
+- Implementing user authentication and protected API requests.
+- Working with SQLite for data storage.
+- Configuring CORS for frontend-backend communication.
+- Deploying separate application services using Vercel.
+- Managing project versions using Git and GitHub.
+
+## Author
+
+**Jasmeen Kaur**
+
+Computer Science Engineering Student
+
+- **GitHub:** [jasmeenkaur6534](https://github.com/jasmeenkaur6534)
+- **Project Repository:** [ResumeIQ](https://github.com/jasmeenkaur6534/ResumeIQ)
+- **Live Application:** [ResumeIQ](https://resume-iq-eight-kappa.vercel.app/)
+
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
+
+**Built by Jasmeen Kaur**
